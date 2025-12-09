@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Sarget IT Academy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.24/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f8fafc !important;
+        }
+        .table-container { max-height: none; overflow-y: visible; }
+        .loading { opacity: 0.5; pointer-events: none; }
+        
+        /* Bright colors */
+        .btn-primary { background-color: #3b82f6 !important; }
+        .btn-success { background-color: #10b981 !important; }
+        .btn-outline { border-color: #3b82f6 !important; color: #3b82f6 !important; }
+        .text-success { color: #10b981 !important; }
+        .text-warning { color: #f59e0b !important; }
+        .badge-success { background-color: #10b981 !important; }
+        .badge-warning { background-color: #f59e0b !important; }
+        
+        /* Black instead of gray */
+        .navbar { background-color: #000000 !important; color: #ffffff !important; }
+        .navbar h1 { color: #ffffff !important; }
+        .navbar span { color: #d1d5db !important; }
+        
+        .card { background-color: #ffffff !important; border: 1px solid #e5e7eb !important; }
+        .stats { background-color: #ffffff !important; border: 1px solid #e5e7eb !important; }
+        
+        /* Table styling */
+        .table { background-color: #ffffff !important; }
+        .table thead { background-color: #000000 !important; }
+        .table thead th { color: #ffffff !important; background-color: #000000 !important; }
+        .table tbody tr:nth-child(even) { background-color: #f9fafb !important; }
+        .table tbody tr:nth-child(odd) { background-color: #ffffff !important; }
+        .table tbody td { color: #000000 !important; }
+        
+        /* Status buttons */
+        .status-btn.active { background-color: #000000 !important; color: white !important; }
+        .status-btn:not(.active) { background-color: #e5e7eb !important; color: #000000 !important; }
+        
+        /* Input styling */
+        .input, .select { border-color: #d1d5db !important; }
+        .label-text { color: #000000 !important; }
+        
+        /* Action buttons styling */
+        .btn-xs { padding: 0.25rem 0.5rem !important; font-size: 0.75rem !important; }
+        .btn-warning { background-color: #f59e0b !important; color: white !important; }
+        .btn-error { background-color: #ef4444 !important; color: white !important; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Main Content -->
+    <div id="mainContent">
+        <!-- Header -->
+        <div class="navbar bg-base-100 shadow-md">
+            <div class="navbar-start">
+                <h1 class="text-xl font-bold">Sarget IT Academy — Arizalar</h1>
+            </div>
+            <div class="navbar-end">
+                <span class="text-sm text-gray-600">Admin Panel</span>
+            </div>
+        </div>
+
+        <div class="container mx-auto p-6">
+            <!-- Filters -->
+            <div class="card bg-base-100 shadow-md mb-6">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">Filtrlar</h2>
+                    <div class="grid lg:grid-cols-4 md:grid-cols-2 grid-cols-1 gap-4">
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Sana (dan)</span>
+                            </label>
+                            <input type="date" id="fromDate" class="input input-bordered">
+                        </div>
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Sana (gacha)</span>
+                            </label>
+                            <input type="date" id="toDate" class="input input-bordered">
+                        </div>
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Tumani</span>
+                            </label>
+                            <select id="districtFilter" class="select select-bordered">
+                                <option value="">Barcha tumanlar</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Maktab</span>
+                            </label>
+                            <input type="text" id="schoolFilter" placeholder="Maktab nomi" class="input input-bordered">
+                        </div>
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Kurs</span>
+                            </label>
+                            <select id="courseFilter" class="select select-bordered">
+                                <option value="">Barcha kurslar</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Sinf</span>
+                            </label>
+                            <select id="gradeFilter" class="select select-bordered">
+                                <option value="">Barcha sinflar</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Holat</span>
+                            </label>
+                            <div class="flex gap-2">
+                                <button id="statusAll" class="btn btn-sm status-btn active" data-status="">Barchasi</button>
+                                <button id="statusContacted" class="btn btn-sm status-btn" data-status="contacted">Aloqaga chiqilgan</button>
+                            </div>
+                        </div>
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Qidiruv</span>
+                            </label>
+                            <input type="text" id="searchInput" placeholder="Ism yoki telefon bo'yicha qidirish" class="input input-bordered">
+                        </div>
+                    </div>
+                    <div class="flex gap-2 mt-4">
+                        <button id="applyFilters" class="btn btn-primary">Filtrni qo'llash</button>
+                        <button id="resetFilters" class="btn btn-outline">Filtrni tozalash</button>
+                        <button id="exportCSV" class="btn btn-success">CSV ga eksport</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats shadow-md mb-6 w-full">
+                <div class="stat">
+                    <div class="stat-title">Umumiy arizalar soni</div>
+                    <div class="stat-value" id="totalCount">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-title">Filter qilinganlar</div>
+                    <div class="stat-value" id="filteredCount">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-title">Aloqaga chiqilganlar</div>
+                    <div class="stat-value text-success" id="contactedCount">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-title">Aloqaga chiqilmaganlar</div>
+                    <div class="stat-value text-warning" id="notContactedCount">0</div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="card bg-base-100 shadow-md">
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="table table-zebra w-full">
+                            <thead>
+                                <tr>
+                                    <th>№</th>
+                                    <th>
+                                        <button id="sortByDate" class="btn btn-ghost btn-sm">
+                                            Sana <span id="sortIcon">↓</span>
+                                        </button>
+                                    </th>
+                                    <th>Ism familiya</th>
+                                    <th>Yosh</th>
+                                    <th>Telefon</th>
+                                    <th>Qo'shimcha telefon</th>
+                                    <th>Maktab</th>
+                                    <th>Sinf</th>
+                                    <th>Tumani</th>
+                                    <th>Kurs</th>
+                                    <th>Status</th>
+                                    <th>Amal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicationsTable">
+                                <tr>
+                                    <td colspan="12" class="text-center">Ma'lumotlar yuklanmoqda...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="flex justify-between items-center mt-6">
+                        <div>
+                            <span id="recordsInfo">Ma'lumotlar yuklanmoqda...</span>
+                        </div>
+                        <div class="join" id="pagination">
+                            <!-- Pagination buttons will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Modal -->
+    <div id="viewModal" class="modal">
+        <div class="modal-box max-w-2xl">
+            <h3 class="font-bold text-lg mb-4">Ariza ma'lumotlari</h3>
+            <div id="viewContent">
+                <!-- Content will be loaded here -->
+            </div>
+            <div class="modal-action">
+                <button class="btn" onclick="closeModal('viewModal')">Yopish</button>
+                <a id="viewHtmlLink" href="#" target="_blank" class="btn btn-primary">HTML ko'rish</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Status Modal -->
+    <div id="editStatusModal" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg mb-4">Status o'zgartirish</h3>
+            <form id="statusForm">
+                <div class="form-control mb-4">
+                    <label class="label">
+                        <span class="label-text">Holat</span>
+                    </label>
+                    <select id="statusSelect" class="select select-bordered">
+                        <option value="not_contacted">Aloqaga chiqilmagan</option>
+                        <option value="contacted">Aloqaga chiqilgan</option>
+                    </select>
+                </div>
+                <div class="form-control mb-4">
+                    <label class="label">
+                        <span class="label-text">Izohlar</span>
+                    </label>
+                    <textarea id="notesInput" class="textarea textarea-bordered" rows="3"></textarea>
+                </div>
+                <input type="hidden" id="editApplicationId">
+            </form>
+            <div class="modal-action">
+                <button class="btn" onclick="closeModal('editStatusModal')">Bekor qilish</button>
+                <button id="saveStatus" class="btn btn-primary">Saqlash</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg mb-4">Arizani o'chirish</h3>
+            <p class="mb-4">Bu arizani o'chirishni xohlaysizmi? Bu amal bekor qilinmaydi.</p>
+            <input type="hidden" id="deleteApplicationId">
+            <div class="modal-action">
+                <button class="btn" onclick="closeModal('deleteModal')">Bekor qilish</button>
+                <button id="confirmDelete" class="btn btn-error">O'chirish</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let currentSort = 'createdAt';
+        let currentOrder = 'desc';
+
+        // Initialize admin panel directly
+        initialize();
+
+        async function initialize() {
+            await loadFilterOptions();
+            await loadApplications();
+            await loadStats();
+            setupEventListeners();
+        }
+
+        async function loadFilterOptions() {
+            try {
+                const response = await fetch('/api/applications/filters/options');
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    populateFilterOptions(data.data);
+                }
+            } catch (error) {
+                console.error('Filter options load error:', error);
+            }
+        }
+
+        function populateFilterOptions(options) {
+            const districtSelect = document.getElementById('districtFilter');
+            const courseSelect = document.getElementById('courseFilter');
+            const gradeSelect = document.getElementById('gradeFilter');
+
+            // Districts
+            options.districts.forEach(district => {
+                const option = document.createElement('option');
+                option.value = district;
+                option.textContent = district;
+                districtSelect.appendChild(option);
+            });
+
+            // Courses
+            options.courses.forEach(course => {
+                const option = document.createElement('option');
+                option.value = course;
+                option.textContent = course;
+                courseSelect.appendChild(option);
+            });
+
+            // Grades
+            options.grades.forEach(grade => {
+                const option = document.createElement('option');
+                option.value = grade;
+                option.textContent = grade;
+                gradeSelect.appendChild(option);
+            });
+        }
+
+        async function loadApplications() {
+            const tableBody = document.getElementById('applicationsTable');
+            tableBody.innerHTML = '<tr><td colspan="12" class="text-center">Ma\'lumotlar yuklanmoqda...</td></tr>';
+
+            const filters = getFilters();
+            const queryString = new URLSearchParams({
+                page: currentPage,
+                limit: 20,
+                sort: currentSort,
+                order: currentOrder,
+                ...filters
+            });
+
+            try {
+                const response = await fetch(`/api/applications?${queryString}`);
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderApplications(data);
+                    renderPagination(data);
+                    updateRecordsInfo(data);
+                } else {
+                    tableBody.innerHTML = '<tr><td colspan="12" class="text-center text-red-500">Ma\'lumotlarni yuklashda xato</td></tr>';
+                }
+            } catch (error) {
+                console.error('Applications load error:', error);
+                tableBody.innerHTML = '<tr><td colspan="12" class="text-center text-red-500">Xato yuz berdi</td></tr>';
+            }
+        }
+
+        async function loadStats() {
+            const filters = getFilters();
+            const queryString = new URLSearchParams(filters);
+
+            try {
+                const response = await fetch(`/api/applications/stats?${queryString}`);
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateStats(data.data);
+                }
+            } catch (error) {
+                console.error('Stats load error:', error);
+            }
+        }
+
+        function getFilters() {
+            const filters = {};
+            
+            const fromDate = document.getElementById('fromDate').value;
+            const toDate = document.getElementById('toDate').value;
+            const district = document.getElementById('districtFilter').value;
+            const school = document.getElementById('schoolFilter').value;
+            const course = document.getElementById('courseFilter').value;
+            const grade = document.getElementById('gradeFilter').value;
+            const status = document.querySelector('.status-btn.active')?.dataset.status || '';
+            const search = document.getElementById('searchInput').value;
+
+            if (fromDate) filters.fromDate = fromDate;
+            if (toDate) filters.toDate = toDate;
+            if (district) filters.district = district;
+            if (school) filters.school = school;
+            if (course) filters.course = course;
+            if (grade) filters.grade = grade;
+            if (status) filters.status = status;
+            if (search) filters.q = search;
+
+            return filters;
+        }
+
+        function renderApplications(data) {
+            const tableBody = document.getElementById('applicationsTable');
+            const startIndex = (data.page - 1) * data.limit;
+
+            if (data.documents.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="12" class="text-center">Ma\'lumotlar topilmadi</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = data.documents.map((app, index) => `
+                <tr>
+                    <td>${startIndex + index + 1}</td>
+                    <td>${formatDate(app.createdAt)}</td>
+                    <td>${app.fullName}</td>
+                    <td>${app.age}</td>
+                    <td>${app.phone}</td>
+                    <td>${app.additionalPhone || 'Kiritilmagan'}</td>
+                    <td>${app.school}</td>
+                    <td>${app.grade}</td>
+                    <td>${app.district}</td>
+                    <td>${app.course}</td>
+                    <td>
+                        <span class="badge ${app.status === 'contacted' ? 'badge-success' : 'badge-warning'}">
+                            ${app.status === 'contacted' ? 'Aloqaga chiqilgan' : 'Aloqaga chiqilmagan'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="flex gap-1">
+                            <button onclick="viewApplication('${app._id}')" class="btn btn-xs btn-primary">Ko'rish</button>
+                            <button onclick="editStatus('${app._id}', '${app.status}', '${app.notes || ''}')" class="btn btn-xs btn-warning">Status</button>
+                            <button onclick="deleteApplication('${app._id}')" class="btn btn-xs btn-error">O'chirish</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPagination(data) {
+            const pagination = document.getElementById('pagination');
+            
+            if (data.pages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let buttons = '';
+            
+            // Previous button
+            if (data.page > 1) {
+                buttons += `<button class="join-item btn" onclick="changePage(${data.page - 1})">«</button>`;
+            }
+
+            // Page numbers
+            const startPage = Math.max(1, data.page - 2);
+            const endPage = Math.min(data.pages, data.page + 2);
+
+            for (let i = startPage; i <= endPage; i++) {
+                buttons += `<button class="join-item btn ${i === data.page ? 'btn-active' : ''}" onclick="changePage(${i})">${i}</button>`;
+            }
+
+            // Next button
+            if (data.page < data.pages) {
+                buttons += `<button class="join-item btn" onclick="changePage(${data.page + 1})">»</button>`;
+            }
+
+            pagination.innerHTML = buttons;
+        }
+
+        function updateRecordsInfo(data) {
+            const recordsInfo = document.getElementById('recordsInfo');
+            const start = (data.page - 1) * data.limit + 1;
+            const end = Math.min(data.page * data.limit, data.total);
+            recordsInfo.textContent = `${start}-${end} / ${data.total} ta yozuv ko'rsatilmoqda`;
+        }
+
+        function updateStats(stats) {
+            document.getElementById('totalCount').textContent = stats.total || 0;
+            document.getElementById('filteredCount').textContent = stats.total || 0;
+            document.getElementById('contactedCount').textContent = stats.contacted || 0;
+            document.getElementById('notContactedCount').textContent = stats.notContacted || 0;
+        }
+
+        function setupEventListeners() {
+            document.getElementById('applyFilters').addEventListener('click', () => {
+                currentPage = 1;
+                loadApplications();
+                loadStats();
+            });
+
+            document.getElementById('resetFilters').addEventListener('click', () => {
+                document.getElementById('fromDate').value = '';
+                document.getElementById('toDate').value = '';
+                document.getElementById('districtFilter').value = '';
+                document.getElementById('schoolFilter').value = '';
+                document.getElementById('courseFilter').value = '';
+                document.getElementById('gradeFilter').value = '';
+                document.querySelectorAll('.status-btn').forEach(btn => btn.classList.remove('active'));
+                document.getElementById('statusAll').classList.add('active');
+                document.getElementById('searchInput').value = '';
+                
+                currentPage = 1;
+                loadApplications();
+                loadStats();
+            });
+
+            // Status button handlers
+            document.querySelectorAll('.status-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentPage = 1;
+                    loadApplications();
+                    loadStats();
+                });
+            });
+
+            document.getElementById('exportCSV').addEventListener('click', async () => {
+                const filters = getFilters();
+                const queryString = new URLSearchParams(filters);
+                window.open(`/api/applications/export/csv?${queryString}`);
+            });
+
+            document.getElementById('sortByDate').addEventListener('click', () => {
+                currentOrder = currentOrder === 'desc' ? 'asc' : 'desc';
+                document.getElementById('sortIcon').textContent = currentOrder === 'desc' ? '↓' : '↑';
+                loadApplications();
+            });
+
+            document.getElementById('saveStatus').addEventListener('click', saveStatus);
+            document.getElementById('confirmDelete').addEventListener('click', confirmDelete);
+        }
+
+        function changePage(page) {
+            currentPage = page;
+            loadApplications();
+        }
+
+        async function viewApplication(id) {
+            try {
+                const response = await fetch(`/api/applications/${id}`);
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const app = data.data;
+                    document.getElementById('viewContent').innerHTML = `
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><strong>Ism va familiya:</strong> ${app.fullName}</div>
+                            <div><strong>Yosh:</strong> ${app.age}</div>
+                            <div><strong>Telefon:</strong> ${app.phone}</div>
+                            <div><strong>Qo'shimcha telefon:</strong> ${app.additionalPhone || 'Kiritilmagan'}</div>
+                            <div><strong>Maktab:</strong> ${app.school}</div>
+                            <div><strong>Sinf:</strong> ${app.grade}</div>
+                            <div><strong>Tuman:</strong> ${app.district}</div>
+                            <div class="col-span-2"><strong>Manzil:</strong> ${app.fullAddress}</div>
+                            <div><strong>Kurs:</strong> ${app.course}</div>
+                            <div><strong>Status:</strong> ${app.status === 'contacted' ? 'Aloqaga chiqilgan' : 'Aloqaga chiqilmagan'}</div>
+                            <div><strong>Yaratilgan:</strong> ${formatDate(app.createdAt)}</div>
+                            <div><strong>Yangilangan:</strong> ${formatDate(app.updatedAt)}</div>
+                            ${app.notes ? `<div class="col-span-2"><strong>Izohlar:</strong> ${app.notes}</div>` : ''}
+                        </div>
+                    `;
+                    document.getElementById('viewHtmlLink').href = `/submissions/${app._id}.html`;
+                    openModal('viewModal');
+                }
+            } catch (error) {
+                console.error('View application error:', error);
+            }
+        }
+
+        function editStatus(id, currentStatus, currentNotes) {
+            document.getElementById('editApplicationId').value = id;
+            document.getElementById('statusSelect').value = currentStatus;
+            document.getElementById('notesInput').value = currentNotes;
+            openModal('editStatusModal');
+        }
+
+        async function saveStatus() {
+            const id = document.getElementById('editApplicationId').value;
+            const status = document.getElementById('statusSelect').value;
+            const notes = document.getElementById('notesInput').value;
+
+            try {
+                const response = await fetch(`/api/applications/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status, notes })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    closeModal('editStatusModal');
+                    loadApplications();
+                    loadStats();
+                    showNotification('Status muvaffaqiyatli yangilandi', 'success');
+                } else {
+                    showNotification('Xato yuz berdi', 'error');
+                }
+            } catch (error) {
+                console.error('Save status error:', error);
+                showNotification('Xato yuz berdi', 'error');
+            }
+        }
+
+        function deleteApplication(id) {
+            document.getElementById('deleteApplicationId').value = id;
+            openModal('deleteModal');
+        }
+
+        async function confirmDelete() {
+            const id = document.getElementById('deleteApplicationId').value;
+
+            try {
+                const response = await fetch(`/api/applications/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    closeModal('deleteModal');
+                    loadApplications();
+                    loadStats();
+                    showNotification('Ariza muvaffaqiyatli o\'chirildi', 'success');
+                } else {
+                    showNotification('Xato yuz berdi', 'error');
+                }
+            } catch (error) {
+                console.error('Delete application error:', error);
+                showNotification('Xato yuz berdi', 'error');
+            }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('modal-open');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('modal-open');
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleString('uz-UZ', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} fixed top-4 right-4 w-96 z-50`;
+            notification.innerHTML = `<span>${message}</span>`;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
